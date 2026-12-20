@@ -1,5 +1,5 @@
 # Maintainer: Szmelc.INC <https://github.com/Szmelc-INC>
-pkgname=szmelc-languages-git
+pkgname=szmelc-languages
 _name=Szmelc-Languages
 pkgver=1.0.0
 pkgrel=1
@@ -10,14 +10,16 @@ license=('MIT')
 depends=('shared-mime-info')
 optdepends=('vim: syntax highlighting' 'neovim: syntax highlighting' 'file: magic-based detection')
 makedepends=('git')
-provides=('szmelc-languages')
-conflicts=('szmelc-languages')
+conflicts=('szmelc-languages-git')
+replaces=('szmelc-languages-git')
 source=("git+${url}.git")
 sha256sums=('SKIP')
 
 pkgver() {
   cd "${_name}"
-  printf "1.0.0.r%s.g%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+  # The version is the last v* tag, plus .r<commits>.<hash> when there are commits after it.
+  git describe --long --tags --abbrev=7 --match 'v[0-9]*' |
+    sed -E 's/^v//; s/-([0-9]+)-g([0-9a-f]+)$/.r\1.\2/; s/\.r0\.[0-9a-f]+$//; s/-//g'
 }
 
 package() {
